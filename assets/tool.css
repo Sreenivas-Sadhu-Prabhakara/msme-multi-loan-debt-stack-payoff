@@ -1,0 +1,75 @@
+/* Tool-specific layout on top of the shared Open MSME style.css. */
+[hidden] { display:none !important; }
+.fine { font-size:.8rem; color:var(--ink-3); margin:8px 0 0; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+.toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:24px 0 18px; }
+.toolbar .sp { margin-left:auto; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+
+.lgrid { display:grid; grid-template-columns:1fr; gap:18px; }
+@media (min-width:860px){ .lgrid { grid-template-columns:1fr 1fr; } }
+.lgrid > * { min-width:0; }
+.lhead { display:flex; gap:10px; align-items:center; margin-bottom:14px; }
+.lhead input { flex:1; font-weight:700; }
+.lhead .rm { padding:8px 12px; font-size:.82rem; }
+.loan .row2 { align-items:end; }
+.loan fieldset { border:1px solid var(--line); border-radius:8px; padding:10px 12px 0; margin:4px 0 12px; }
+.loan legend { font-size:.82rem; font-weight:600; color:var(--ink-2); padding:0 4px; }
+.msgs { margin:0; padding-left:18px; font-size:.85rem; }
+.msgs li { color:var(--ink-2); margin:4px 0; }
+.note.errs { border-left-color:var(--bad); }
+.note.warn { border-left-color:var(--warn); }
+.note.errs li, .note.warn li { color:var(--ink); }
+
+section.card.wide { margin-top:22px; }
+section.card.wide > h2 { margin-bottom:6px; }
+.lead { margin:0 0 14px; color:var(--ink-2); font-size:.92rem; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:14px; }
+.kpi { background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+.kpi .k { font-size:.78rem; color:var(--ink-2); }
+.kpi .v { font-size:1.35rem; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.01em; color:var(--ink); }
+.kpi.main .v { color:var(--tool-text); }
+.kpi .s { font-size:.78rem; color:var(--ink-2); }
+.verdict { margin:10px 0; color:var(--ink); font-weight:600; }
+.verdict.bad { color:var(--bad); }
+.tablewrap { overflow-x:auto; margin-top:10px; }
+.breakdown th { font-size:.8rem; color:var(--ink-2); vertical-align:bottom; }
+.breakdown td { vertical-align:top; }
+.breakdown td.num { white-space:nowrap; }
+.breakdown tr.best td { font-weight:700; }
+.breakdown .lines div { white-space:nowrap; }
+.kv td.num { white-space:normal; }
+.kv td.num .fine { font-family:var(--sans); }
+.tag-ok { color:var(--ok); font-weight:700; }
+.tag-bad { color:var(--bad); font-weight:700; }
+.plan-wrap { max-height:560px; overflow:auto; }
+.checks { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+.checks label, label.check { display:flex; gap:8px; align-items:center; font-size:.9rem; color:var(--ink); }
+.checks input, label.check input { width:18px; height:18px; flex:none; }
+.rules td { font-size:.85rem; color:var(--ink-2); }
+.rules { min-width:600px; }
+.prose { max-width:none; }
+.prose > p, .prose > details, .prose > .note, .prose > h2, .prose > ol { max-width:70ch; }
+.prose > details.assumptions { margin-top:14px; }
+.example td.num { white-space:nowrap; }
+
+/* Phone: tables become one labelled block per row, so no figure is cut or pushed off the edge. */
+@media (max-width:640px) {
+  table.stack thead { display:none; }
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; width:100%; }
+  table.stack tr { border:1px solid var(--line); border-radius:8px; padding:6px 10px; margin-bottom:10px; }
+  table.stack td { display:flex; justify-content:space-between; gap:12px; border-bottom:1px dashed var(--line); text-align:right; padding:6px 0; }
+  table.stack td:last-child { border-bottom:none; }
+  table.stack td::before { content:attr(data-label); text-align:left; font-family:var(--sans); font-weight:600; color:var(--ink-2); font-size:.8rem; }
+  table.stack td.num { white-space:normal; }
+  table.stack td .lines { flex:1; min-width:0; }
+  table.stack .lines div { white-space:normal; overflow-wrap:anywhere; }
+  .plan-wrap { max-height:none; overflow:visible; }
+  .row2 { grid-template-columns:1fr; }
+}
+
+@media print {
+  .toolbar, .rm, .seg, .no-print { display:none !important; }
+  .plan-wrap, .tablewrap { max-height:none; overflow:visible; }
+}

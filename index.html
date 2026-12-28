@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Multi-Loan Debt-Stack &amp; Payoff Planner · Open MSME</title>
+  <meta name="description" content="Enter every business loan you are paying and see your blended interest rate, total interest still to pay, avalanche vs snowball payoff order, whether a prepayment or refinance really saves money after foreclosure charges, and a month-by-month payoff plan. Free, runs in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Multi-Loan Debt-Stack &amp; Payoff Planner · Open MSME">
+  <meta property="og:description" content="Several loans at different rates? See your blended rate, which loan to clear first, and whether prepaying or refinancing helps after foreclosure charges.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">debt-stack planner</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Finance · India &amp; Philippines</div>
+        <h1>Which loan should you kill first?</h1>
+        <p class="lede">Enter every loan you are paying: term loan, cash credit, equipment finance, gold loan, BNPL, the private lender. See what the whole stack really costs, the order to clear it in, whether a prepayment or a refinance offer saves money once foreclosure charges are paid, and a month-by-month plan.</p>
+        <div class="who">
+          <span class="pill">Several loans, one plan</span>
+          <span class="pill">Charges counted</span>
+          <span class="pill">Runs in your browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Currency">
+          <button type="button" data-cur="INR" aria-pressed="true">₹ INR</button>
+          <button type="button" data-cur="PHP" aria-pressed="false">₱ PHP</button>
+        </div>
+        <span class="sp"></span>
+        <button class="btn primary" id="add" type="button">Add a loan</button>
+        <button class="btn ghost" id="print" type="button">Print / Save PDF</button>
+        <button class="btn ghost" id="clear" type="button">Clear all</button>
+      </div>
+      <div class="note errs" id="storage-note" role="alert" hidden></div>
+
+      <h2 class="sr">Your loans</h2>
+      <p class="fine">Enter each loan as it stands today, right after its last payment: the balance still owed, not the amount first borrowed. Month 1 below is your next payment.</p>
+      <div class="lgrid" id="loans"></div>
+
+      <section class="card wide" aria-labelledby="sum-h">
+        <h2 id="sum-h">Your debt stack</h2>
+        <div id="sum-body"></div>
+      </section>
+
+      <section class="card wide" aria-labelledby="ord-h">
+        <h2 id="ord-h">Which loan to clear first</h2>
+        <p class="lead">Keep paying the same total every month. When a loan closes, its EMI goes to the next loan instead of back into the business. <strong>Avalanche</strong> sends spare money to the highest rate first; <strong>snowball</strong> to the smallest balance first.</p>
+        <div class="row2 no-print">
+          <div class="field">
+            <label for="extra">Extra you can pay each month <span class="hint">on top of today's EMIs, can be 0</span></label>
+            <div class="inp has-pre"><span class="pre cursym">₹</span><input type="text" id="extra" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+          </div>
+        </div>
+        <div id="ord-body"></div>
+      </section>
+
+      <section class="card wide" aria-labelledby="plan-h">
+        <h2 id="plan-h">Month-by-month plan</h2>
+        <div class="seg" id="plan-pick" role="group" aria-label="Plan to show">
+          <button type="button" data-plan="avalanche" aria-pressed="true">Avalanche</button>
+          <button type="button" data-plan="snowball" aria-pressed="false">Snowball</button>
+          <button type="button" data-plan="none" aria-pressed="false">EMIs only</button>
+        </div>
+        <div id="plan-body"></div>
+      </section>
+
+      <section class="card wide" aria-labelledby="pre-h">
+        <h2 id="pre-h">Prepay a lump sum</h2>
+        <p class="lead">Money in hand: a good month, an FD maturing, a receivable collected. Paid off a loan today, before its next payment. The charge is paid on top of the amount.</p>
+        <div class="row2">
+          <div class="field">
+            <label for="lump">Lump sum</label>
+            <div class="inp has-pre"><span class="pre cursym">₹</span><input type="text" id="lump" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,00,000"></div>
+          </div>
+          <div class="field">
+            <label for="lump-loan">Pay it off</label>
+            <select id="lump-loan"></select>
+          </div>
+        </div>
+        <div class="field">
+          <span class="fine">After the prepayment the lender</span>
+          <div class="seg" id="lump-mode" role="group" aria-label="After the prepayment">
+            <button type="button" data-mode="shorten" aria-pressed="true">keeps the EMI, ends sooner</button>
+            <button type="button" data-mode="lower" aria-pressed="false">keeps the end date, lowers the EMI</button>
+          </div>
+        </div>
+        <div id="pre-body"></div>
+      </section>
+
+      <section class="card wide" aria-labelledby="ref-h">
+        <h2 id="ref-h">Consolidate or refinance</h2>
+        <p class="lead">A lender offers one new loan to close some of these. Tick the loans it would close and enter the offer. Each closed loan pays its own foreclosure charge.</p>
+        <div class="checks" id="ref-pick" role="group" aria-label="Loans the new loan would close"></div>
+        <div class="row2">
+          <div class="field">
+            <label for="ref-rate">New loan rate <span class="hint">reducing balance, % a year</span></label>
+            <div class="inp has-suf"><input type="text" id="ref-rate" inputmode="decimal" autocomplete="off" placeholder="e.g. 14"><span class="suf">% / yr</span></div>
+          </div>
+          <div class="field">
+            <label for="ref-months">New loan months</label>
+            <div class="inp"><input type="text" id="ref-months" inputmode="numeric" autocomplete="off" placeholder="e.g. 36"></div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="ref-fees">New loan's fees, total <span class="hint">processing, stamp duty, insurance, tax</span></label>
+            <div class="inp has-pre"><span class="pre cursym">₹</span><input type="text" id="ref-fees" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+          </div>
+          <div class="field">
+            <label class="check" for="ref-added"><input type="checkbox" id="ref-added"> Charges and fees are added to the new loan (not paid from pocket)</label>
+          </div>
+        </div>
+        <p class="fine">If the lender quoted a flat rate, find its reducing rate first with the <a href="https://sreenivas-sadhu-prabhakara.github.io/flat-vs-reducing-apr-exposer/">Flat-vs-Reducing APR Exposer</a>.</p>
+        <div id="ref-body"></div>
+      </section>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>Each loan is rolled forward one month at a time. Interest for the month is the balance × the yearly rate ÷ 12 (or × the monthly rate), rounded to the paisa or centavo. The payment pays that interest first and the rest reduces the balance. A loan entered as <em>interest monthly, principal at the end</em> (a gold loan, a cash credit you will repay at renewal) pays only interest until its last month, then the whole balance.</p>
+        <p><strong>Blended rate</strong> is the rate on each loan weighted by how much you still owe on it: <code>Σ (balance × yearly rate) ÷ Σ balance</code>. It is the average rate your outstanding debt is carrying today. Fees you paid when you took the loans are not in it.</p>
+        <p><strong>Avalanche and snowball</strong> keep your monthly outgo fixed at today's total plus the extra you enter. Every loan gets its own payment first; what is left goes to one loan as a prepayment, in that strategy's order, after paying that loan's prepayment charge out of the same money. A closed loan's EMI joins the spare money. The order is set at the start and does not change.</p>
+        <p><strong>Prepayment and refinance</strong> results compare total cash you pay out from today with and without the change. Interest saved minus charges and fees is the net saving. A lower EMI is not a saving: the refinance check says so when a lower EMI costs more in total. Amounts are not discounted for the time value of money, so a saving spread over many years is worth less than its face value.</p>
+
+        <h2>Worked example (made up)</h2>
+        <p>These loans are invented to show the arithmetic. Use your own statements, not these figures.</p>
+        <div tabindex="0" class="tablewrap">
+          <table class="breakdown example stack">
+            <thead><tr><th>Loan</th><th class="num">Balance</th><th class="num">Rate</th><th class="num">EMI</th><th class="num">Months left</th><th class="num">Interest to go</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Loan">Bank term loan</td><td class="num" data-label="Balance">1,50,000</td><td class="num" data-label="Rate">13% a year</td><td class="num" data-label="EMI">9,217.14</td><td class="num" data-label="Months left">18</td><td class="num" data-label="Interest to go">15,908.50</td></tr>
+              <tr><td data-label="Loan">Equipment finance, 3% + 18% GST to prepay</td><td class="num" data-label="Balance">4,00,000</td><td class="num" data-label="Rate">16% a year</td><td class="num" data-label="EMI">14,062.81</td><td class="num" data-label="Months left">36</td><td class="num" data-label="Interest to go">1,06,261.34</td></tr>
+              <tr><td data-label="Loan">Private lender</td><td class="num" data-label="Balance">60,000</td><td class="num" data-label="Rate">2% a month</td><td class="num" data-label="EMI">6,000</td><td class="num" data-label="Months left">12</td><td class="num" data-label="Interest to go">7,621.98</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ol>
+          <li><strong>Blended rate</strong> = (1,50,000 × 13 + 4,00,000 × 16 + 60,000 × 24) ÷ 6,10,000 = <strong>16.05% a year</strong> (2% a month is 24% a year). Interest still to pay on EMIs alone: 1,29,791.82 over 36 months.</li>
+          <li><strong>Order</strong>, with 5,000 extra a month: avalanche pays the private lender, then the equipment loan, then the bank: 88,940.54 interest and 6,143.10 prepayment charges, debt-free in 21 months. Snowball (private lender, bank, equipment) costs 89,793.66 interest and 6,313.91 charges, also 21 months. Avalanche saves about 1,024.</li>
+          <li><strong>A 1,00,000 lump sum</strong> saves the most on the 16% equipment loan even after its 3,540 charge (3% + 18% GST): 50,896.60 interest saved, net 47,356.60, 10 months sooner. On the 13% bank loan it saves 14,088.79.</li>
+          <li><strong>A refinance offer</strong> at 14% for 36 months, closing the equipment loan and the private lender, with 4,000 fees and the 14,160 foreclosure charge added to the loan: the EMI falls from 20,062.81 to 16,342.38, but you pay <strong>14,442.19 more</strong> in total, because the 24% loan that had 12 months left is now spread over 36.</li>
+        </ol>
+
+        <h2>The rules behind it</h2>
+        <div tabindex="0" class="tablewrap">
+          <table class="breakdown rules">
+            <thead><tr><th>Where</th><th>Rule</th><th>What it says</th><th>What this tool does with it</th></tr></thead>
+            <tbody>
+              <tr><td>India</td><td>Reserve Bank of India (Pre-payment Charges on Loans) Directions, 2025, of 2 July 2025, for loans sanctioned or renewed on or after 1 January 2026</td><td>Floating-rate business loans to individuals and micro and small enterprises: commercial banks (other than small finance, regional rural and local area banks), Tier 4 urban co-operative banks, upper-layer NBFCs and all-India financial institutions may not levy a pre-payment charge; small finance banks, regional rural banks, Tier 3 urban co-operative banks, state and central co-operative banks and middle-layer NBFCs may not, up to a sanctioned amount of Rs 50 lakh. Fixed-rate term loans: any charge is on the amount prepaid.</td><td>Nothing automatic. It tells you to check, and you enter the charge your loan really carries, possibly 0. The tool charges the % on the amount prepaid.</td></tr>
+              <tr><td>Philippines</td><td>None applied</td><td>This tool does not apply any Philippine rule on prepayment or refinancing charges.</td><td>You enter the charge in your loan agreement.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine">Source: <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12878">RBI Master Direction, Pre-payment Charges on Loans, 2025</a>, page last updated 28 December 2026, read 29 December 2026. The lender lists are summarised; check the Direction and your sanction letter for your loan. No statutory rate, cap or threshold is built into the arithmetic: every figure is your own input.</p>
+
+        <details class="assumptions">
+          <summary>Assumptions &amp; limits</summary>
+          <p>Rates are fixed for the whole plan. A floating rate that changes, a moratorium, a step-up EMI, a seasonal schedule, a missed payment or a late fee is not modelled.</p>
+          <p>Interest is monthly on the reducing balance. A lender that charges daily, or on a flat rate, will differ. If your EMI, balance, rate and months do not fit together, the loan card says so and shows the rate they fit.</p>
+          <p>When the tool works out the EMI from the months, the last installment absorbs the paisa rounding, as a lender's last EMI does. When you enter the EMI, the loan runs on it until it clears.</p>
+          <p>A prepayment charge is the % on the amount prepaid, plus the fixed fee, plus the tax % on that charge. In the avalanche and snowball plans the fixed fee is charged on every month a loan gets extra money. If the spare money cannot cover that fee, it is left unused and the plan says so. Some lenders allow only a few prepayments a year. If yours does, save up and use the lump-sum check instead.</p>
+          <p>A cash credit or overdraft whose payment only covers interest never closes. Enter it as <em>interest monthly, principal at the end</em> with the months until you would repay it.</p>
+          <p>Money is held as whole paise or centavos, never as binary fractions. The plan runs for at most 600 months. Nothing is converted between currencies.</p>
+          <p>Your loans are saved only in this browser (local storage), readable by anyone who uses this browser profile on this computer. Nothing is sent anywhere. Another browser or device will not see them.</p>
+        </details>
+
+        <div class="note">A planning aid, not financial or legal advice. Ask each lender for a written foreclosure statement before you prepay or refinance, and compare it with these figures. For bank loan schemes see the <a href="https://sreenivas-sadhu-prabhakara.github.io/udyam-loan-scheme-matcher/">Udyam Loan-Scheme Matcher</a>; for cash planning, the <a href="https://sreenivas-sadhu-prabhakara.github.io/13-week-cash-flow-forecaster/">13-Week Cash-Flow Forecaster</a>.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/msme-multi-loan-debt-stack-payoff">Source</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/debt.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
