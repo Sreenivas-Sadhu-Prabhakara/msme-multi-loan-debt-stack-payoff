@@ -238,3 +238,12 @@ test("zero-rate informal loan and order tie-breaks are deterministic", () => {
   assert.deepEqual(D.orderFor([a, b], "avalanche"), [0, 1]);
   assert.deepEqual(D.orderFor([a, b], "snowball"), [0, 1]);
 });
+
+test("review: loan-card warnings print money with the page's currency formatter, not bare 300000.00", () => {
+  const fmt = (p) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(D.toDecimalString(p, 2));
+  const mismatch = D.parseLoan(raw({ balance: "300000", rate: "18", emi: "10000", months: "36" }), 0, fmt).warnings.join(" ");
+  assert.match(mismatch, /₹3,00,000\.00 over 36 months needs an EMI of ₹10,845\.72/);
+  assert.doesNotMatch(mismatch, /300000\.00/);
+  assert.match(D.parseLoan(raw({ balance: "100000", rate: "12", months: "12" }), 0, fmt).warnings[0], /₹8,884\.88/);
+  assert.match(D.parseLoan(raw({ balance: "100000", rate: "24", emi: "2000" }), 0, fmt).warnings[0], /EMI \(₹2,000\.00\) does not cover the month's interest \(₹2,000\.00\)/);
+});

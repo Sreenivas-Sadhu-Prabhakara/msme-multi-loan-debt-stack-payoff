@@ -123,9 +123,11 @@
   }
 
   /* raw: { name, kind, repay, balance, rate, ratePer, emi, months, chgPct, chgFixed, chgTax } — strings.
+     fmt (optional) formats paise for the messages, so the page can show them with their currency.
      Returns { errors, warnings, ...parsed }. */
-  function parseLoan(raw, index) {
+  function parseLoan(raw, index, fmt) {
     var o = raw || {}, errors = [], warnings = [];
+    var cash = typeof fmt === "function" ? fmt : function (v) { return toDecimalString(v, 2); };
     var label = String(o.name == null ? "" : o.name).trim() || "Loan " + (index + 1);
     if (!Object.prototype.hasOwnProperty.call(KINDS, o.kind)) errors.push("Choose the kind of loan.");
     if (!Object.prototype.hasOwnProperty.call(REPAY, o.repay)) errors.push("Choose how it is repaid.");
@@ -172,7 +174,7 @@
     if (!emiGiven) {
       emi = levelInstallment(P, r, months);
       if (emi <= 0n) return { errors: ["The balance is too small to split into " + months + " installments."], warnings: [], label: label };
-      warnings.push("EMI worked out from the balance, rate and months: " + toDecimalString(emi, 2) + ". Check it against your loan statement.");
+      warnings.push("EMI worked out from the balance, rate and months: " + cash(emi) + ". Check it against your loan statement.");
       out.term = months; // the tool's own rounding: the last installment absorbs it
     }
     out.emi = emi;
@@ -182,7 +184,7 @@
       out.firstPayment = emi;
       warnings.push(run.tooLong
         ? "At this EMI the loan takes more than " + MAX_MONTHS + " months to clear. Check the figures."
-        : "This EMI (" + toDecimalString(emi, 2) + ") does not cover the month's interest (" + toDecimalString(run.firstInterest, 2) +
+        : "This EMI (" + cash(emi) + ") does not cover the month's interest (" + cash(run.firstInterest) +
           "), so the loan is never paid off. If it is a cash credit, overdraft or interest-only loan, choose \u201cInterest monthly, principal at the end\u201d and enter the months until it must be repaid.");
       return out;
     }
@@ -193,7 +195,7 @@
       var gap = fit > emi ? fit - emi : emi - fit;
       if (Math.abs(run.months - months) >= 2 || gap * 100n > emi) {
         warnings.push("These figures do not agree. At " + rateText(r.annual4) + " a year on the reducing balance, " +
-          toDecimalString(P, 2) + " over " + months + " months needs an EMI of " + toDecimalString(fit, 2) +
+          cash(P) + " over " + months + " months needs an EMI of " + cash(fit) +
           ", and your EMI clears it in " + run.months + " months. Your EMI and months fit a reducing rate of about " +
           impliedAnnualRate(P, emi, months).toFixed(2) + "% a year. A flat rate, a stale balance or a wrong rate gives this. " +
           "This tool uses the balance, rate and EMI, so its totals are only as right as those three.");

@@ -236,7 +236,7 @@
   function labels(parsed) { return parsed.map(function (x) { return x.label; }); }
 
   function update() {
-    var parsed = state.loans.map(function (raw, i) { return D.parseLoan(raw, i); });
+    var parsed = state.loans.map(function (raw, i) { return D.parseLoan(raw, i, money); });
     // Per-card messages, and the EMI field only where it applies.
     state.loans.forEach(function (raw, i) {
       var card = $loans.querySelector('[data-card="' + raw.id + '"]');
